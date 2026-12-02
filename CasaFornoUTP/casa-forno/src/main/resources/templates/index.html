@@ -8,7 +8,7 @@
   <div th:replace="fragments/head :: head"></div>
 </head>
 
-<body>
+<body th:attr="data-cliente-view=${clienteView}">
   <!-- Barra de navegación -->
   <nav th:replace="fragments/navbar :: navegación"></nav>
 
@@ -19,8 +19,8 @@
       <p class="hero-sub mx-auto mb-4">Masa madre, ingredientes frescos y 6 horas de fermentación. Así hacemos
         cada pizza en Casa Forno, Trujillo.</p>
       <div class="d-flex flex-wrap justify-content-center gap-3">
-        <a th:href="@{/#carta}" class="btn btn-forno btn-lg px-4">Ver la carta</a>
-        <a th:href="@{/#reservas}" class="btn btn-outline-light btn-lg px-4">Reservar mesa</a>
+        <a th:href="${clienteView} ? @{/cliente/index#carta} : @{/#carta}" class="btn btn-forno btn-lg px-4">Ver la carta</a>
+        <a th:href="${clienteView} ? @{/cliente/index#reservas} : @{/#reservas}" class="btn btn-outline-light btn-lg px-4">Reservar mesa</a>
       </div>
     </div>
   </header>

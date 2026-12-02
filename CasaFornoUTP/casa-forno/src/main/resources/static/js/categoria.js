@@ -48,7 +48,7 @@ function poblarDropdownCarta(categorias) {
   const slugActivo = params.get('cat');
 
   menu.innerHTML = categorias.map(c => `
-    <li><a class="dropdown-item ${c.slug === slugActivo ? 'active' : ''}" href="/categoria?cat=${c.slug}">${c.nombre}</a></li>
+    <li><a class="dropdown-item ${c.slug === slugActivo ? 'active' : ''}" href="${cfRutaVista('/categoria')}?cat=${encodeURIComponent(c.slug)}">${c.nombre}</a></li>
   `).join('');
 }
 

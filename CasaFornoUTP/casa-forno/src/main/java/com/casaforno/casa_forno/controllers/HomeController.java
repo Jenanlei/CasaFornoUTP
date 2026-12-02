@@ -20,6 +20,19 @@ public class HomeController {
         return "categoria";
     }
 
+    @GetMapping("/cliente/index")
+    public String inicioCliente(Model model) {
+        model.addAttribute("clienteView", true);
+        return "index";
+    }
+
+    @GetMapping("/cliente/categoria")
+    public String categoriaCliente(@RequestParam(name = "cat", required = false) String cat, Model model) {
+        model.addAttribute("cat", cat);
+        model.addAttribute("clienteView", true);
+        return "categoria";
+    }
+
     @GetMapping("/login")
     public String login() {
         return "login";

@@ -8,7 +8,7 @@
   <div th:replace="fragments/head :: head"></div>
 </head>
 
-<body>
+<body th:attr="data-cliente-view=${clienteView}">
   <!-- BARRA DE NAVEGACIÓN -->
   <nav th:replace="fragments/navbar :: navegación"></nav>
 
@@ -19,7 +19,7 @@
       <h1 class="hero-title-sm" id="categoriaTitulo">Categoría</h1>
       <nav aria-label="breadcrumb" class="d-flex justify-content-center mt-3">
         <ol class="breadcrumb breadcrumb-forno mb-0">
-          <li class="breadcrumb-item"><a th:href="@{/#carta}">Inicio</a></li>
+          <li class="breadcrumb-item"><a th:href="${clienteView} ? @{/cliente/index#carta} : @{/#carta}">Inicio</a></li>
           <li class="breadcrumb-item active" id="categoriaBreadcrumb" aria-current="page">Categoría</li>
         </ol>
       </nav>
@@ -33,7 +33,7 @@
       </div>
 
       <div class="text-center mt-5">
-        <a th:href="@{/#carta}" class="btn btn-forno-outline-2 px-4"><i class="bi bi-arrow-left me-2"></i>Ver todas
+        <a th:href="${clienteView} ? @{/cliente/index#carta} : @{/#carta}" class="btn btn-forno-outline-2 px-4"><i class="bi bi-arrow-left me-2"></i>Ver todas
           las categorías</a>
       </div>
     </div>

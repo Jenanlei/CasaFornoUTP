@@ -68,7 +68,7 @@ document.addEventListener('DOMContentLoaded', function () {
     try {
       const usuario = await cfApi('/api/auth/login', { method: 'POST', body: { correo, clave } });
       cfSetSesionCliente({ id: usuario.id, nombre: usuario.nombre, correo: usuario.correo });
-      window.location.href = '/index';
+      window.location.href = '/cliente/index';
     } catch (err) {
       if (err.status !== 401) {
         errorEl.textContent = cfTextoError(err);
@@ -100,7 +100,7 @@ document.addEventListener('DOMContentLoaded', function () {
     try {
       const usuario = await cfApi('/api/usuarios', { method: 'POST', body: { nombre, correo, clave } });
       cfSetSesionCliente({ id: usuario.id, nombre: usuario.nombre, correo: usuario.correo });
-      window.location.href = '/index';
+      window.location.href = '/cliente/index';
     } catch (err) {
       errorEl.textContent = cfTextoError(err);
       errorEl.classList.remove('d-none');

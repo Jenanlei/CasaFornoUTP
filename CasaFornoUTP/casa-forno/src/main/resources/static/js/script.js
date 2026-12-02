@@ -157,7 +157,7 @@ async function cfCargarCategorias() {
   // Menú "Carta" del navbar
   if (menu && categorias.length) {
     menu.innerHTML = categorias.map(c => `
-      <li><a class="dropdown-item" href="/categoria?cat=${encodeURIComponent(c.slug)}">${cfEscapar(c.nombre)}</a></li>
+      <li><a class="dropdown-item" href="${cfRutaVista('/categoria')}?cat=${encodeURIComponent(c.slug)}">${cfEscapar(c.nombre)}</a></li>
     `).join('');
   }
 
@@ -173,7 +173,7 @@ async function cfCargarCategorias() {
       const descripcion = c.descripcion || '';
       return `
         <div class="col-md-4">
-          <a href="/categoria?cat=${encodeURIComponent(c.slug)}">
+          <a href="${cfRutaVista('/categoria')}?cat=${encodeURIComponent(c.slug)}">
             <div class="categoria-card">
               <img src="${cfEscapar(imagen)}" class="w-100 h-100 object-fit-cover" alt="${cfEscapar(c.nombre)}">
               <div class="categoria-overlay d-flex flex-column justify-content-end">

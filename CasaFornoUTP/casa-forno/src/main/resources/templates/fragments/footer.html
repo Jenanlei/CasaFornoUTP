@@ -9,9 +9,9 @@
         <div class="col-6 col-lg-2">
           <p class="footer-heading text-uppercase">Explora</p>
           <ul class="list-unstyled footer-links">
-            <li><a th:href="@{/#carta}">Carta</a></li>
-            <li><a th:href="@{/#nosotros}">Nosotros</a></li>
-            <li><a th:href="@{/#galeria}">Galería</a></li>
+            <li><a th:href="${clienteView} ? @{/cliente/index#carta} : @{/#carta}">Carta</a></li>
+            <li><a th:href="${clienteView} ? @{/cliente/index#nosotros} : @{/#nosotros}">Nosotros</a></li>
+            <li><a th:href="${clienteView} ? @{/cliente/index#galeria} : @{/#galeria}">Galería</a></li>
           </ul>
         </div>
         <div class="col-6 col-lg-2">

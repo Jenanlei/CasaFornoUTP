@@ -1,3 +1,7 @@
+function cfRutaVista(ruta) {
+  return document.body.dataset.clienteView === 'true' ? `/cliente${ruta}` : ruta;
+}
+
 async function cfApi(url, opciones = {}) {
   const config = {
     method: opciones.method || 'GET',
