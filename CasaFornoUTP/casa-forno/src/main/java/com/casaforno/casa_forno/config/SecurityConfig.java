@@ -8,10 +8,11 @@ import org.springframework.security.config.annotation.authentication.configurati
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
-import org.springframework.security.crypto.password.NoOpPasswordEncoder;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
@@ -23,6 +24,7 @@ import com.casaforno.casa_forno.repositories.UsuarioRepository;
 @EnableMethodSecurity
 public class SecurityConfig {
 
+    /** Busca al usuario en MySQL para comprobar su contraseña al iniciar sesión. */
     @Bean
     UserDetailsService userDetailsService(UsuarioRepository usuarios) {
         return correo -> usuarios.findByCorreoIgnoreCase(correo)
@@ -33,10 +35,10 @@ public class SecurityConfig {
                 .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado"));
     }
 
+    /** Las contraseñas se guardan cifradas con BCrypt, nunca en texto plano. */
     @Bean
     PasswordEncoder passwordEncoder() {
-        // Temporal hasta el commit de BCrypt: las claves existentes siguen en texto plano.
-        return NoOpPasswordEncoder.getInstance();
+        return new BCryptPasswordEncoder();
     }
 
     @Bean
@@ -58,37 +60,46 @@ public class SecurityConfig {
                         .securityContextRepository(securityContextRepository)
                         .requireExplicitSave(true))
                 .authorizeHttpRequests(authorize -> authorize
+                        // Páginas y recursos públicos
                         .requestMatchers("/", "/index", "/categoria", "/login", "/error",
                                 "/css/**", "/js/**", "/img/**", "/favicon.ico",
                                 "/api/auth/login", "/api/usuarios").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/categorias", "/api/categorias/**",
                                 "/api/productos", "/api/productos/**").permitAll()
-                        .requestMatchers("/admin", "/api/categorias", "/api/categorias/**",
+                        // Solo el administrador que entró en modo ADMIN
+                        .requestMatchers("/admin", "/admin/**", "/api/categorias", "/api/categorias/**",
                                 "/api/productos", "/api/productos/**").hasRole("ADMIN")
+                        // Elegir / cambiar el rol: solo cuentas de administrador
+                        .requestMatchers("/rol", "/api/auth/rol").hasAuthority(RutasPorRol.CAMBIAR_ROL)
+                        // Reservas
                         .requestMatchers(HttpMethod.POST, "/api/reservas").hasRole("CLIENTE")
                         .requestMatchers("/api/reservas", "/api/reservas/**").hasRole("ADMIN")
+                        // Zona de cliente (también para un administrador en modo cliente)
                         .requestMatchers("/cliente", "/cliente/**").hasRole("CLIENTE")
                         .requestMatchers("/api/**").authenticated()
+                        // Cualquier otra URL: si no existe, RedireccionNoEncontrado la manda al inicio
                         .anyRequest().permitAll())
                 .exceptionHandling(exceptions -> exceptions
+                        // Sin sesión: API -> 401; páginas -> a la página principal
                         .authenticationEntryPoint((request, response, exception) -> {
                             if (request.getRequestURI().startsWith("/api/")) {
                                 response.sendError(401, "Inicia sesión para continuar");
                             } else {
-                                response.sendRedirect("/login");
+                                response.sendRedirect("/");
                             }
                         })
+                        // Con sesión pero sin permiso: API -> 403; páginas -> a SU página principal
                         .accessDeniedHandler((request, response, exception) -> {
                             if (request.getRequestURI().startsWith("/api/")) {
                                 response.sendError(403, "No tienes permiso para esta operación");
                                 return;
                             }
-                            boolean esAdmin = request.getUserPrincipal() != null
-                                    && request.isUserInRole("ADMIN");
-                            response.sendRedirect(esAdmin ? "/admin" : "/cliente/index");
+                            response.sendRedirect(RutasPorRol.inicio(
+                                    SecurityContextHolder.getContext().getAuthentication()));
                         }))
                 .logout(logout -> logout.logoutSuccessUrl("/").permitAll())
                 .formLogin(AbstractHttpConfigurer::disable)
+                // no-store: al volver con "atrás" el navegador pide la página otra vez al servidor
                 .headers(headers -> headers.cacheControl(cache -> {}));
 
         return http.build();

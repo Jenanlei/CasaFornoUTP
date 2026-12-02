@@ -8,7 +8,7 @@
   <div th:replace="fragments/head :: head"></div>
 </head>
 
-<body th:attr="data-cliente-view=${clienteView}">
+<body th:attr="data-cliente-view=${clienteView},data-inicio=${inicioUrl}">
   <!-- BARRA DE NAVEGACIÓN -->
   <nav th:replace="fragments/navbar :: navegación"></nav>
 
@@ -54,6 +54,7 @@
   <script th:src="@{/js/api.js}"></script>
   <script th:src="@{/js/categoria.js}"></script>
   <script th:src="@{/js/auth.js}"></script>
+  <script th:src="@{/js/historial.js}"></script>
 </body>
 
 </html>

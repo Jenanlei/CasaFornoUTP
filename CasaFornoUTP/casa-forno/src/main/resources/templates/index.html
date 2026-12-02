@@ -8,12 +8,14 @@
   <div th:replace="fragments/head :: head"></div>
 </head>
 
-<body th:attr="data-cliente-view=${clienteView}">
+<body th:attr="data-cliente-view=${clienteView},data-inicio=${inicioUrl}">
   <!-- Barra de navegación -->
   <nav th:replace="fragments/navbar :: navegación"></nav>
 
   <header class="hero d-flex align-items-center" id="inicio">
     <div class="container position-relative text-center text-white">
+      <!-- Saludo personalizado (nombre de la sesión; ver auth.js) -->
+      <p class="hero-saludo" id="heroSaludo">Hola, <strong id="heroSaludoNombre">bienvenido</strong></p>
       <span class="badge hero-badge mb-3">Pizza artesanal a la leña</span>
       <h1 class="hero-title mb-4">El horno nunca<br><span>se apaga.</span></h1>
       <p class="hero-sub mx-auto mb-4">Masa madre, ingredientes frescos y 6 horas de fermentación. Así hacemos
@@ -39,7 +41,7 @@
 
       <div class="text-center mt-5">
         <a href="https://wa.me/51987654321" target="_blank" rel="noopener noreferrer"
-          class="btn btn-outline-dark px-5">Contáctanos</a>
+          class="btn btn-warning px-5">Contáctanos</a>
       </div>
     </div>
 
@@ -233,5 +235,6 @@
   <script th:src="@{/js/api.js}"></script>
   <script th:src="@{/js/auth.js}"></script>
   <script th:src="@{/js/script.js}"></script>
+  <script th:src="@{/js/historial.js}"></script>
 </body>
 </html>

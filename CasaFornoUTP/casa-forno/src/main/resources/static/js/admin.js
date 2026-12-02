@@ -7,8 +7,30 @@ let productos = [];
 let reservas = [];
 let reservaAEliminar = null;
 
-document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', async function () {
+    // La seguridad la aplica el servidor (SecurityConfig): solo entra un ADMIN en modo administrador.
+    // Aquí solo se obtiene el nombre para mostrarlo en la barra superior.
+    let sesion = JSON.parse(sessionStorage.getItem('cf_sesion_cliente') || 'null');
+    if (!sesion) {
+        try {
+            sesion = await cfApi('/api/auth/me');
+            sessionStorage.setItem('cf_sesion_cliente', JSON.stringify(sesion));
+        } catch (e) {
+            sesion = { nombre: 'Administrador' };
+        }
+    }
     recargar();
+
+    // Cerrar sesión: el formulario hace POST /logout (con token CSRF); aquí solo se limpia el navegador
+    document.getElementById('formLogout').addEventListener('submit', function () {
+        sessionStorage.removeItem('cf_sesion_cliente');
+    });
+
+    iniciarBarraLateral(sesion);
+
+    // Filtros de productos: se re-dibuja la tabla sin volver a pedir datos al servidor
+    document.getElementById('buscarProducto').addEventListener('input', renderTablaProductos);
+    document.getElementById('filtroCategoria').addEventListener('change', renderTablaProductos);
 
     document.getElementById('btnNuevoProducto').addEventListener('click', () => abrirModalProducto());
     document.getElementById('btnNuevaCategoria').addEventListener('click', () => abrirModalCategoria());
@@ -26,9 +48,87 @@ async function recargar() {
     } catch (e) {
         alert(cfTextoError(e));
     }
+    cargarFiltroCategorias();
     renderTablaProductos();
     renderTablaCategorias();
     renderTablaReservas();
+    renderResumen();
+}
+
+/* ================= BARRA LATERAL ================= */
+
+const SECCIONES = {
+    inicio:     { titulo: 'Inicio',     subtitulo: 'Resumen de Casa Forno' },
+    productos:  { titulo: 'Productos',  subtitulo: 'Registrar, editar y organizar la carta' },
+    categorias: { titulo: 'Categorías', subtitulo: 'Organiza la carta del local' },
+    reservas:   { titulo: 'Reservas',   subtitulo: 'Gestiona las reservas de los clientes' }
+};
+
+function iniciarBarraLateral(sesion) {
+    const nombre = (sesion.nombre || 'Administrador').trim();
+    const primerNombre = nombre.split(/\s+/)[0];
+    const inicial = nombre.charAt(0).toUpperCase();
+    ['menuNombre', 'chipNombre'].forEach(id => document.getElementById(id).textContent = nombre);
+    ['menuAvatar', 'chipAvatar'].forEach(id => document.getElementById(id).textContent = inicial);
+    document.getElementById('bannerNombre').textContent = primerNombre;
+
+    // La sección la decide la URL (/admin/index, /admin/productos...): el servidor la envía en <body data-seccion>
+    const seccion = document.body.dataset.seccion;
+    mostrarSeccion(SECCIONES[seccion] ? seccion : 'inicio');
+}
+
+// En celular el menú es un desplegable: se cierra al elegir una sección
+function cerrarMenu() {
+    const menu = document.getElementById('adminMenu');
+    if (menu.classList.contains('show')) bootstrap.Collapse.getOrCreateInstance(menu).hide();
+}
+
+function mostrarSeccion(nombre) {
+    Object.keys(SECCIONES).forEach(clave => {
+        document.getElementById('seccion-' + clave).classList.toggle('d-none', clave !== nombre);
+    });
+    document.querySelectorAll('[data-seccion]').forEach(btn =>
+        btn.classList.toggle('active', btn.dataset.seccion === nombre));
+    document.getElementById('seccionTitulo').textContent = SECCIONES[nombre].titulo;
+    document.getElementById('seccionSubtitulo').textContent = SECCIONES[nombre].subtitulo;
+}
+
+// Quita tildes y mayúsculas: "Pizza" encuentra "pizzá", "PIZZA", etc.
+function normalizar(texto) {
+    return String(texto || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+}
+
+// Llena el <select> de categorías conservando la elección actual si todavía existe
+function cargarFiltroCategorias() {
+    const select = document.getElementById('filtroCategoria');
+    const actual = select.value;
+    select.innerHTML = '<option value="">Todas las categorías</option>' +
+        categorias.map(c => `<option value="${c.id}">${c.nombre}</option>`).join('');
+    select.value = categorias.some(c => String(c.id) === actual) ? actual : '';
+}
+
+function productosFiltrados() {
+    const texto = normalizar(document.getElementById('buscarProducto').value);
+    const idCategoria = document.getElementById('filtroCategoria').value;
+    return productos.filter(p => {
+        const coincideCategoria = !idCategoria || (p.categoria && String(p.categoria.id) === idCategoria);
+        const coincideTexto = !texto || normalizar(p.nombre + ' ' + (p.descripcion || '')).includes(texto);
+        return coincideCategoria && coincideTexto;
+    });
+}
+
+// Tarjetas de la sección "Inicio" (datos reales de MySQL)
+function renderResumen() {
+    const d = new Date();
+    const hoy = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    document.getElementById('bannerFecha').textContent =
+        d.toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    document.getElementById('statProductos').textContent = productos.length;
+    document.getElementById('statCategorias').textContent = categorias.length;
+    document.getElementById('statReservasHoy').textContent =
+        reservas.filter(r => r.fecha === hoy && r.estado !== 'CANCELADA').length;
+    document.getElementById('statReservasPendientes').textContent =
+        reservas.filter(r => r.estado === 'PENDIENTE').length;
 }
 
 /* ================= PRODUCTOS ================= */
@@ -36,12 +136,16 @@ async function recargar() {
 function renderTablaProductos() {
     const tbody = document.getElementById('tablaProductos');
 
-    if (!productos.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-4">No hay productos aún.</td></tr>`;
+    const lista = productosFiltrados();
+    document.getElementById('contadorProductos').textContent = `${lista.length} de ${productos.length} productos`;
+
+    if (!lista.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="text-center text-muted py-4">${
+            productos.length ? 'Ningún producto coincide con la búsqueda o el filtro.' : 'No hay productos aún.'}</td></tr>`;
         return;
     }
 
-    tbody.innerHTML = productos.map(p => {
+    tbody.innerHTML = lista.map(p => {
         const oculto = p.visible === false;
 
         return `
@@ -104,7 +208,8 @@ async function guardarProducto(e) {
     const datos = {
         nombre: document.getElementById('productoNombre').value.trim(),
         descripcion: document.getElementById('productoDescripcion').value.trim(),
-        precio: parseFloat(document.getElementById('productoPrecio').value),
+        precio: Math.round(parseFloat(document.getElementById('productoPrecio').value) * 100) / 100,
+        //precio: parseFloat(document.getElementById('productoPrecio').value),
         imagen: document.getElementById('productoImagen').value.trim() || 'https://placehold.co/600x400?text=Casa+Forno',
         categoria: { id: Number(document.getElementById('productoCategoria').value) },
     };

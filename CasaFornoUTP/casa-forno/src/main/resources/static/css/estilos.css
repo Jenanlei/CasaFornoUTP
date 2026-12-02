@@ -1,9 +1,9 @@
 :root {
-  --forno-dark: #16202b;
+  --forno-dark: #2b1916;
   --forno-gold: #f2a93b;
   --forno-gold-light: #ffcb73;
   --forno-cream: #fdf6e8;
-  --forno-fire: #d9480f;
+  --forno-fire: #ac4c10;
   --texto: #2a2420;
   --texto-suave: #6b625a;
 
@@ -635,6 +635,12 @@ a {
   background: var(--forno-gold);
   color: var(--forno-dark);
 }
+/* Evita que el ícono de error de Bootstrap se superponga al del calendario/reloj */
+input[type="date"].is-invalid,
+input[type="time"].is-invalid {
+  background-image: none;
+  padding-right: 0.75rem;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .auth-card {
@@ -695,4 +701,69 @@ a {
     height: 42vh;
     min-height: 220px;
   }
+}
+
+/* ---------- Selección de rol (solo administrador) ---------- */
+.auth-card-wide { max-width: 480px; }
+
+.rol-opcion {
+  background: none;
+  border: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--texto-suave);
+  cursor: pointer;
+}
+
+.rol-circulo {
+  position: relative;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  border: 2px solid rgba(22, 32, 43, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.8rem;
+  color: var(--forno-dark);
+  background: var(--forno-cream);
+  transition: border-color 0.2s var(--ease-out), transform 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
+}
+
+.rol-opcion:hover .rol-circulo { transform: translateY(-3px); }
+.rol-opcion:focus-visible .rol-circulo { outline: 3px solid var(--forno-gold); outline-offset: 3px; }
+
+.rol-check {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  font-size: 1.5rem;
+  color: var(--forno-gold);
+  background: #fff;
+  border-radius: 50%;
+  line-height: 1;
+  display: none;
+}
+
+.rol-opcion.activo .rol-circulo {
+  border-color: var(--forno-gold);
+  box-shadow: 0 8px 20px rgba(242, 169, 59, 0.35);
+}
+.rol-opcion.activo .rol-check { display: block; }
+.rol-opcion.activo .rol-nombre { color: var(--forno-dark); font-weight: 600; }
+
+/* ---------- Saludo en la portada ---------- */
+.hero-saludo {
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 2.6vw, 1.7rem);
+  color: var(--forno-gold);
+  margin-bottom: 0.9rem;
+}
+
+.hero-saludo strong {
+  color: #fff;
+  font-weight: 600;
 }

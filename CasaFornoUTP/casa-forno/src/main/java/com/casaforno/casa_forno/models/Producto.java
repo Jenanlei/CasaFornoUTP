@@ -26,6 +26,7 @@ public class Producto {
 
     @NotNull(message = "El precio es obligatorio")
     @DecimalMin(value = "0.01", message = "El precio debe ser mayor a 0")
+    @Digits(integer = 6, fraction = 2, message = "El precio admite máximo 2 decimales.")
     @Column(nullable = false, precision = 8, scale = 2)
     private BigDecimal precio;
 

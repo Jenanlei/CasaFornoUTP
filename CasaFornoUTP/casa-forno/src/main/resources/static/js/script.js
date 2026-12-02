@@ -61,21 +61,37 @@ document.addEventListener('DOMContentLoaded', function () {
         return;
       }
 
-      form.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+      //form.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
 
       // 1ª capa: validación del navegador
-      if (!form.checkValidity()) {
-        form.classList.add('was-validated');
-        return;
-      }
+     // if (!form.checkValidity()) {
+      //  form.classList.add('was-validated');
+       // return;
+      //}
+      form.classList.remove('was-validated');
+      form.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+
+      // La validación la hace el servidor (@NotNull, @NotBlank, @Pattern...).
+      // Los campos vacíos se envían como null para que responda con su mensaje.
+      const valor = id => document.getElementById(id).value.trim() || null;
 
       const reserva = {
-        telefono: document.getElementById('telefono').value.trim(),
-        fecha: document.getElementById('fecha').value,
-        hora: document.getElementById('hora').value,
-        personas: Number(document.getElementById('personas').value),
-        nota: document.getElementById('notaReserva').value.trim()
+        telefono: valor('telefono'),
+        fecha: valor('fecha'),
+        hora: valor('hora'),
+        personas: Number(document.getElementById('personas').value) || null,
+        nota: valor('notaReserva'),
+        usuario: { id: sesion.id }
       };
+
+      // const reserva = {
+      // telefono: document.getElementById('telefono').value.trim(),
+      // fecha: document.getElementById('fecha').value,
+      // hora: document.getElementById('hora').value,
+      // personas: Number(document.getElementById('personas').value),
+      // nota: document.getElementById('notaReserva').value.trim(),
+      //  usuario: { id: sesion.id }
+      //};
 
       // 2ª capa: validación del servidor (Spring) y guardado en MySQL
       try {

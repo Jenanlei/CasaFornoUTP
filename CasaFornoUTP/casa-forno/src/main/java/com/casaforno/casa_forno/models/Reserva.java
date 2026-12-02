@@ -60,6 +60,7 @@ public class Reserva {
     @Column(nullable = false, length = 20)
     private EstadoReserva estado = EstadoReserva.PENDIENTE;
 
+    @NotNull(message = "La reserva debe pertenecer a un usuario")
     @ManyToOne(optional = false)
     @JoinColumn(name = "id_usuario", nullable = false)
     private Usuario usuario;
