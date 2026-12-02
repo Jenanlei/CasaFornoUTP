@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import com.casaforno.casa_forno.models.Categoria;
@@ -18,11 +19,13 @@ public class CategoriaController {
     private CategoriaRepository repo;
 
     @GetMapping
+    @PreAuthorize("permitAll()")
     public List<Categoria> listar() {
         return repo.findAll();
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     @ResponseStatus(HttpStatus.CREATED)
     public Categoria crear(@Valid @RequestBody Categoria datos) {
         boolean existe = repo.findAll().stream().anyMatch(c -> c.getSlug().equals(datos.getSlug()));
@@ -32,6 +35,7 @@ public class CategoriaController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public Categoria actualizar(@PathVariable Long id, @Valid @RequestBody Categoria nueva) {
         Categoria c = buscar(id);
         boolean existe = repo.findAll().stream()
@@ -47,6 +51,7 @@ public class CategoriaController {
     }
 
     @PatchMapping("/{id}/visible")
+    @PreAuthorize("hasRole('ADMIN')")
     public Categoria alternarVisible(@PathVariable Long id) {
         Categoria c = buscar(id);
         c.setVisible(!c.isVisible());
@@ -54,6 +59,7 @@ public class CategoriaController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void eliminar(@PathVariable Long id) {
         repo.delete(buscar(id));

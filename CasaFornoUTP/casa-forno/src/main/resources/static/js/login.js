@@ -66,7 +66,10 @@ document.addEventListener('DOMContentLoaded', function () {
     const clave = document.getElementById('loginClave').value;
 
     try {
-      const usuario = await cfApi('/api/auth/login', { method: 'POST', body: { correo, clave } });
+      const usuario = await cfApi('/api/auth/login', {
+        method: 'POST',
+        body: { correo, clave, rol: 'CLIENTE' }
+      });
       cfSetSesionCliente({ id: usuario.id, nombre: usuario.nombre, correo: usuario.correo });
       window.location.href = '/cliente/index';
     } catch (err) {
@@ -98,7 +101,11 @@ document.addEventListener('DOMContentLoaded', function () {
     const clave = document.getElementById('registroClave').value;
 
     try {
-      const usuario = await cfApi('/api/usuarios', { method: 'POST', body: { nombre, correo, clave } });
+      await cfApi('/api/usuarios', { method: 'POST', body: { nombre, correo, clave } });
+      const usuario = await cfApi('/api/auth/login', {
+        method: 'POST',
+        body: { correo, clave, rol: 'CLIENTE' }
+      });
       cfSetSesionCliente({ id: usuario.id, nombre: usuario.nombre, correo: usuario.correo });
       window.location.href = '/cliente/index';
     } catch (err) {
@@ -126,9 +133,10 @@ document.addEventListener('DOMContentLoaded', function () {
     const clave = document.getElementById('adminClave').value;
 
     try {
-      const usuario = await cfApi('/api/auth/login', { method: 'POST', body: { correo, clave } });
-      if (usuario.rol !== 'ADMIN') throw { status: 401 };
-      sessionStorage.setItem('cf_admin_auth', '1');
+      await cfApi('/api/auth/login', {
+        method: 'POST',
+        body: { correo, clave, rol: 'ADMIN' }
+      });
       window.location.href = '/admin';
     } catch (err) {
       errorEl.classList.remove('d-none');

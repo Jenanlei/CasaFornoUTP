@@ -3,10 +3,16 @@ function cfRutaVista(ruta) {
 }
 
 async function cfApi(url, opciones = {}) {
+  const metodo = (opciones.method || 'GET').toUpperCase();
   const config = {
-    method: opciones.method || 'GET',
+    method: metodo,
     headers: { 'Content-Type': 'application/json' }
   };
+  const csrfToken = document.querySelector('meta[name="_csrf"]');
+  const csrfHeader = document.querySelector('meta[name="_csrf_header"]');
+  if (!['GET', 'HEAD', 'OPTIONS', 'TRACE'].includes(metodo) && csrfToken && csrfHeader) {
+    config.headers[csrfHeader.content] = csrfToken.content;
+  }
   if (opciones.body !== undefined) {
     config.body = JSON.stringify(opciones.body);
   }

@@ -74,8 +74,7 @@ document.addEventListener('DOMContentLoaded', function () {
         fecha: document.getElementById('fecha').value,
         hora: document.getElementById('hora').value,
         personas: Number(document.getElementById('personas').value),
-        nota: document.getElementById('notaReserva').value.trim(),
-        usuario: { id: sesion.id }
+        nota: document.getElementById('notaReserva').value.trim()
       };
 
       // 2ª capa: validación del servidor (Spring) y guardado en MySQL

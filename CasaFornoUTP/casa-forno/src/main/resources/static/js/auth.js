@@ -24,16 +24,10 @@ function cfActualizarSidebarAuth() {
 document.addEventListener('DOMContentLoaded', function () {
   cfActualizarSidebarAuth();
 
-  const btnCerrarSesion = document.getElementById('btnCerrarSesionCliente');
-  if (btnCerrarSesion) {
-    btnCerrarSesion.addEventListener('click', function () {
+  const logoutForm = document.getElementById('logoutClienteForm');
+  if (logoutForm) {
+    logoutForm.addEventListener('submit', function () {
       sessionStorage.removeItem('cf_sesion_cliente');
-      cfActualizarSidebarAuth();
-      // Si la página tiene la sección de reservas (index.html), la sincroniza
-      // para que vuelva a pedir inicio de sesión.
-      if (typeof cfActualizarAccesoReservas === 'function') {
-        cfActualizarAccesoReservas();
-      }
     });
   }
 });

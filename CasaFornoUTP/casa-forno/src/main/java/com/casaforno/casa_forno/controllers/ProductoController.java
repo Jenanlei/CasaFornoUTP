@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import com.casaforno.casa_forno.models.Categoria;
@@ -22,6 +23,7 @@ public class ProductoController {
     private CategoriaRepository repoCategoria;
 
     @GetMapping
+    @PreAuthorize("permitAll()")
     public List<Producto> listar(@RequestParam(required = false) String categoria) {
         List<Producto> todos = repo.findAll();
         if (categoria == null) return todos;
@@ -29,6 +31,7 @@ public class ProductoController {
     }
 
     @PostMapping ("")
+    @PreAuthorize("hasRole('ADMIN')")
     @ResponseStatus(HttpStatus.CREATED)
     public Producto crear(@Valid @RequestBody Producto datos) {
         datos.setId(null);
@@ -37,6 +40,7 @@ public class ProductoController {
     }
 
         @PostMapping("/lote")
+    @PreAuthorize("hasRole('ADMIN')")
     @ResponseStatus(HttpStatus.CREATED)
     public List<Producto> crearLote(@RequestBody List<@Valid Producto> lista) {
         for (Producto p : lista) {
@@ -47,6 +51,7 @@ public class ProductoController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public Producto actualizar(@PathVariable Long id, @Valid @RequestBody Producto nuevo) {
         Producto p = buscar(id);
         p.setNombre(nuevo.getNombre());
@@ -59,6 +64,7 @@ public class ProductoController {
     }
 
     @PatchMapping("/{id}/visible")
+    @PreAuthorize("hasRole('ADMIN')")
     public Producto alternarVisible(@PathVariable Long id) {
         Producto p = buscar(id);
         p.setVisible(!p.isVisible());
@@ -66,6 +72,7 @@ public class ProductoController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void eliminar(@PathVariable Long id) {
         repo.delete(buscar(id));

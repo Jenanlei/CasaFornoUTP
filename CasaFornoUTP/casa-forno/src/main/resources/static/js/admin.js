@@ -8,17 +8,7 @@ let reservas = [];
 let reservaAEliminar = null;
 
 document.addEventListener('DOMContentLoaded', function () {
-    // El inicio de sesión del administrador se hace en /login. Aquí solo se muestra el panel.
-    if (sessionStorage.getItem('cf_admin_auth') !== '1') {
-        window.location.replace('/login');
-        return;
-    }
     recargar();
-
-    document.getElementById('btnLogout').addEventListener('click', function () {
-        sessionStorage.removeItem('cf_admin_auth');
-        window.location.replace('/'); // replace: la página del panel no queda en el historial
-    });
 
     document.getElementById('btnNuevoProducto').addEventListener('click', () => abrirModalProducto());
     document.getElementById('btnNuevaCategoria').addEventListener('click', () => abrirModalCategoria());

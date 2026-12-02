@@ -5,4 +5,5 @@ import com.casaforno.casa_forno.models.Usuario;
 
 public interface  UsuarioRepository extends JpaRepository<Usuario, Long>{
 
+    java.util.Optional<Usuario> findByCorreoIgnoreCase(String correo);
 }
