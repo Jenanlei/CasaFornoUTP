@@ -31,11 +31,22 @@ document.addEventListener('DOMContentLoaded', function () {
 
   const form = document.getElementById('reservaForm');
   const reservaModalEl = document.getElementById('reservaModal');
-  const reservaModal = bootstrap.Modal.getOrCreateInstance(reservaModalEl);
+  const reservaModal = reservaModalEl ? bootstrap.Modal.getOrCreateInstance(reservaModalEl) : null;
   const fechaInput = document.getElementById('fecha');
 
   if (fechaInput) {
     fechaInput.min = new Date().toISOString().split('T')[0];
+  }
+
+  // Teléfono: solo números y máximo 9 dígitos (también al pegar texto).
+  // El servidor vuelve a validar: debe ser un celular de 9 dígitos que empiece con 9 (Reserva.java).
+  const telefonoInput = document.getElementById('telefono');
+  if (telefonoInput) {
+    telefonoInput.maxLength = 9;
+    telefonoInput.inputMode = 'numeric';
+    telefonoInput.addEventListener('input', function () {
+      telefonoInput.value = telefonoInput.value.replace(/\D/g, '').slice(0, 9);
+    });
   }
 
   if (form) {

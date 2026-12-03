@@ -28,6 +28,21 @@ document.addEventListener('DOMContentLoaded', async function () {
 
     iniciarBarraLateral(sesion);
 
+    // Pestañas sin recargar: se cambia la sección en la misma página y solo se actualiza la URL.
+    // Si el usuario escribe /admin/productos o refresca, el servidor sigue entregando esa ruta.
+    document.querySelectorAll('a.admin-tab[data-seccion]').forEach(enlace => {
+        enlace.addEventListener('click', function (e) {
+            if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return; // conservar "abrir en pestaña nueva"
+            e.preventDefault();
+            const seccion = enlace.dataset.seccion;
+            mostrarSeccion(seccion);
+            // replaceState (no pushState): el historial no crece y la flecha atrás sigue como antes
+            history.replaceState(history.state, '', enlace.getAttribute('href'));
+            document.body.dataset.seccion = seccion;
+            cerrarMenu();
+        });
+    });
+
     // Filtros de productos: se re-dibuja la tabla sin volver a pedir datos al servidor
     document.getElementById('buscarProducto').addEventListener('input', renderTablaProductos);
     document.getElementById('filtroCategoria').addEventListener('change', renderTablaProductos);

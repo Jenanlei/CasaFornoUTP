@@ -3,6 +3,8 @@ const WHATSAPP_NUMERO = '51949224300';
 document.addEventListener('DOMContentLoaded', async function () {
   const grid = document.getElementById('categoriaGrid');
   if (!grid) return;
+  // Muestra el título y la miga de pan solo cuando ya están los datos (ver estilos.css)
+  const listo = () => document.body.classList.add('cf-categoria-lista');
 
   let categoriasVisibles = [];
   try {
@@ -10,6 +12,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     categoriasVisibles = categorias.filter(c => c.visible !== false);
   } catch (e) {
     grid.innerHTML = `<p class="text-center text-muted py-5">No se pudo cargar la carta. Inténtalo de nuevo.</p>`;
+    listo();
     return;
   }
 
@@ -23,6 +26,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     document.getElementById('categoriaTitulo').textContent = 'Categoría no disponible';
     document.getElementById('categoriaBreadcrumb').textContent = 'Categoría';
     grid.innerHTML = `<p class="text-center text-muted py-5">No se encontró esta categoría o ya no está disponible.</p>`;
+    listo();
     return;
   }
 
@@ -31,6 +35,7 @@ document.addEventListener('DOMContentLoaded', async function () {
   document.getElementById('categoriaBreadcrumb').textContent = categoria.nombre;
 
   await renderProductos(categoria);
+  listo();
 
   // Navbar: fondo más sólido al hacer scroll (igual que en el resto del sitio)
   const nav = document.getElementById('mainNav');
