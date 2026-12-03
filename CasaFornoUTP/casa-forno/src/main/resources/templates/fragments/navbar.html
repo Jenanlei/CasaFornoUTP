@@ -34,9 +34,16 @@
           <li class="nav-item">
             <a class="nav-link" th:href="${clienteView} ? @{/cliente/index#reservas} : @{/#reservas}">Reservar</a>
           </li>
+          <li class="nav-item" th:if="${clienteView}">
+            <a class="nav-link" th:href="@{/cliente/mis-pedidos}">Mis pedidos</a>
+          </li>
+          <li class="nav-item" th:unless="${clienteView}">
+            <a class="nav-link" th:href="@{/mis-pedidos}">Mis pedidos</a>
+          </li>
         </ul>
-        <a class="btn btn-outline-warning" href="https://wa.me/51949224300" role="button"
-          target="_blank">Contactanos</a>
+        <button class="btn btn-outline-warning" type="button" id="btnCarrito" aria-label="Ver mi carrito">
+          <i class="bi bi-cart3 me-1"></i>Mi carrito<span id="carritoBadge" class="d-none">0</span>
+        </button>
       </div>
     </div>
   </nav>

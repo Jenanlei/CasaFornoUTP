@@ -82,9 +82,9 @@ async function renderProductos(categoria) {
           <p class="producto-desc small flex-grow-1">${p.descripcion || ''}</p>
           <div class="d-flex align-items-center justify-content-between mt-2">
             <span class="producto-precio fw-bold">S/ ${Number(p.precio).toFixed(2)}</span>
-            <a class="btn btn-sm btn-forno" target="_blank" rel="noopener noreferrer" href="${enlaceWhatsAppProducto(p)}">
-              <i class="bi bi-whatsapp me-1"></i>Pedir
-            </a>
+            <button type="button" class="btn btn-sm btn-agregar-carrito btn-forno" data-id="${p.id}" data-nombre="${String(p.nombre).replace(/"/g, '&quot;')}" data-precio="${p.precio}">
+              <i class="bi bi-cart-plus me-1"></i>Agregar
+            </button>
           </div>
         </div>
       </div>

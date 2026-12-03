@@ -1,0 +1,13 @@
+
+/* ---------- Carrito: pasos y detalles ---------- */
+.carrito-pasos { counter-reset: paso; }
+.carrito-paso { display: flex; flex-direction: column; align-items: center; gap: .25rem; flex: 1; position: relative; color: #8a8a8a; }
+.carrito-paso span { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border: 2px solid currentColor; font-weight: 600; background: #fff; z-index: 1; }
+.carrito-paso:not(:last-child)::after { content: ""; position: absolute; top: 16px; left: calc(50% + 20px); right: calc(-50% + 20px); height: 2px; background: currentColor; opacity: .35; }
+.carrito-paso.active, .carrito-paso.done { color: #e0a000; }
+.carrito-paso.active span { background: #e0a000; color: #fff; border-color: #e0a000; }
+.carrito-resumen { background: rgba(0, 0, 0, .04); }
+.carrito-metodo { border-radius: .75rem; }
+.btn-check:checked + .carrito-metodo { background: #e0a000; color: #fff; border-color: #e0a000; }
+.btn-check:checked + .carrito-metodo small { color: #fff !important; }
+@media (max-width: 575.98px) { .carrito-modal .modal-body { padding-left: 1rem !important; padding-right: 1rem !important; } }

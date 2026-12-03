@@ -1,0 +1,96 @@
+<!-- ============ CARRITO + DATOS + PAGO CON CULQI (se abre con el botón del carrito del navbar) ============ -->
+<div th:fragment="carrito" class="modal fade" id="modalCarrito" tabindex="-1" aria-labelledby="modalCarritoLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+    <div class="modal-content carrito-modal border-0 shadow-lg">
+
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title brand-mark" id="modalCarritoLabel"><i class="bi bi-bag-heart-fill me-2"></i><span>Tu pedido</span></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+
+      <!-- Indicador de pasos -->
+      <ol class="carrito-pasos list-unstyled d-flex justify-content-between px-4 pt-3 mb-0" id="carritoPasos">
+        <li class="carrito-paso active" data-paso="1"><span class="rounded-circle">1</span><small>Carrito</small></li>
+        <li class="carrito-paso" data-paso="2"><span class="rounded-circle">2</span><small>Tus datos</small></li>
+        <li class="carrito-paso" data-paso="3"><span class="rounded-circle">3</span><small>Pago</small></li>
+      </ol>
+
+      <div class="modal-body px-4">
+        <div id="carritoAlerta" class="alert alert-danger d-none" role="alert"></div>
+
+        <!-- PASO 1: carrito -->
+        <div id="cfPaso1">
+          <div id="carritoVacio" class="text-center py-5 d-none">
+            <i class="bi bi-cart-x display-4 text-muted"></i>
+            <p class="text-muted mt-3 mb-0">Tu carrito está vacío.<br>Agrega productos desde la carta.</p>
+          </div>
+          <ul id="carritoLista" class="list-group list-group-flush"></ul>
+          <div id="carritoResumen1" class="d-flex justify-content-between align-items-center border-top pt-3 mt-2 d-none">
+            <button type="button" class="btn btn-link text-muted btn-sm p-0" id="btnVaciarCarrito"><i class="bi bi-trash3 me-1"></i>Vaciar carrito</button>
+            <span class="fs-5">Total <strong id="carritoTotal">S/ 0.00</strong></span>
+          </div>
+        </div>
+
+        <!-- PASO 2: datos del cliente -->
+        <div id="cfPaso2" class="d-none">
+          <p id="carritoAvisoInvitado" class="small text-muted">Compras sin cuenta: déjanos tus datos para el pedido.
+            <a href="/login" class="link-warning">¿Ya tienes cuenta? Inicia sesión</a></p>
+          <p id="carritoAvisoCliente" class="small text-muted d-none">Pedirás con tu cuenta. Revisa tus datos.</p>
+          <div class="row g-3">
+            <div class="col-12">
+              <label for="carritoNombre" class="form-label">Nombre completo</label>
+              <input type="text" id="carritoNombre" class="form-control" maxlength="100" autocomplete="name" placeholder="Ej. Ana Pérez">
+            </div>
+            <div class="col-md-7">
+              <label for="carritoCorreo" class="form-label">Correo</label>
+              <input type="email" id="carritoCorreo" class="form-control" maxlength="100" autocomplete="email" placeholder="correo@ejemplo.com">
+            </div>
+            <div class="col-md-5">
+              <label for="carritoTelefono" class="form-label">Celular</label>
+              <input type="tel" id="carritoTelefono" class="form-control" maxlength="9" inputmode="numeric" autocomplete="tel" placeholder="9XXXXXXXX">
+            </div>
+          </div>
+        </div>
+
+        <!-- PASO 3: medio de pago -->
+        <div id="cfPaso3" class="d-none">
+          <div class="carrito-resumen rounded-3 p-3 mb-3">
+            <div class="d-flex justify-content-between"><span class="text-muted">Pedido de</span><strong id="resNombre"></strong></div>
+            <div class="d-flex justify-content-between"><span class="text-muted">Productos</span><strong id="resCantidad"></strong></div>
+            <div class="d-flex justify-content-between fs-5 mt-1"><span>Total a pagar</span><strong id="resTotal"></strong></div>
+          </div>
+          <p class="fw-semibold mb-2">¿Cómo quieres pagar?</p>
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <input type="radio" class="btn-check" name="cfMetodo" id="metodoTarjeta" value="TARJETA" checked>
+              <label class="btn btn-outline-warning w-100 py-3 carrito-metodo" for="metodoTarjeta">
+                <i class="bi bi-credit-card-2-front fs-3 d-block mb-1"></i>Tarjeta<small class="d-block text-muted">Débito o crédito</small>
+              </label>
+            </div>
+            <div class="col-sm-6">
+              <input type="radio" class="btn-check" name="cfMetodo" id="metodoYape" value="YAPE">
+              <label class="btn btn-outline-warning w-100 py-3 carrito-metodo" for="metodoYape">
+                <i class="bi bi-phone fs-3 d-block mb-1"></i>Yape<small class="d-block text-muted">Con tu celular</small>
+              </label>
+            </div>
+          </div>
+          <p class="small text-muted text-center mt-3 mb-0"><i class="bi bi-lock-fill me-1"></i>Pago seguro con Culqi · Modo de pruebas</p>
+        </div>
+
+        <!-- Pedido confirmado -->
+        <div id="carritoExito" class="text-center py-4 d-none">
+          <i class="bi bi-check-circle-fill display-3 text-success"></i>
+          <h5 class="mt-3">¡Pago recibido!</h5>
+          <p class="mb-1">Tu pedido <strong id="carritoExitoNumero"></strong> fue registrado.</p>
+          <p class="text-muted small" id="carritoExitoDetalle"></p>
+          <a id="carritoVerPedidos" class="btn btn-forno d-none" href="/cliente/mis-pedidos">Ver mis pedidos</a>
+        </div>
+      </div>
+
+      <div class="modal-footer border-0 pt-0" id="carritoPie">
+        <button type="button" class="btn btn-forno-outline-2 d-none" id="carritoAtras"><i class="bi bi-arrow-left me-1"></i>Atrás</button>
+        <button type="button" class="btn btn-forno ms-auto" id="carritoSiguiente">Continuar</button>
+      </div>
+    </div>
+  </div>
+</div>

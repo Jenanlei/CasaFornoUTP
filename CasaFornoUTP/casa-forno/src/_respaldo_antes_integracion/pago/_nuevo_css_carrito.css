@@ -1,0 +1,7 @@
+
+/* ---------- Carrito (Culqi) ---------- */
+#btnCarrito { position: relative; }
+#carritoBadge {
+  position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px;
+  border-radius: 9px; background: #dc3545; color: #fff; font-size: 11px; line-height: 18px; text-align: center;
+}

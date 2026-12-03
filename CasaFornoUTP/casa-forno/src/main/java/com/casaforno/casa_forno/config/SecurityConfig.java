@@ -66,6 +66,11 @@ public class SecurityConfig {
                                 "/api/auth/login", "/api/usuarios").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/categorias", "/api/categorias/**",
                                 "/api/productos", "/api/productos/**").permitAll()
+                        // Pagos con Culqi: pueden pagar visitantes sin sesión y clientes
+                        .requestMatchers("/api/pedidos/config").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/pedidos/pagar", "/api/pedidos/consultar").permitAll()
+                        // Mis pedidos / mis reservas: solo el cliente con sesión
+                        .requestMatchers("/api/mis-pedidos", "/api/mis-reservas").hasRole("CLIENTE")
                         // Solo el administrador que entró en modo ADMIN
                         .requestMatchers("/admin", "/admin/**", "/api/categorias", "/api/categorias/**",
                                 "/api/productos", "/api/productos/**").hasRole("ADMIN")
